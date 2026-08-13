@@ -6,6 +6,10 @@
 # dotenv files
 .env
 
+# Local development config with secrets
+**/appsettings.Development.json
+**/user-secrets.json
+
 # User-specific files
 *.rsuser
 *.suo

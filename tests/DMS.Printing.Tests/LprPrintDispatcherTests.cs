@@ -55,7 +55,7 @@ public class LprPrintDispatcherTests
                 FilePath = tempFile,
                 PrinterHost = "127.0.0.1",
                 PrinterPort = port,
-                QueueName = "VIPP"
+                QueueName = "TEST_QUEUE"
             });
 
             await serverTask.WaitAsync(TimeSpan.FromSeconds(5));
@@ -67,7 +67,7 @@ public class LprPrintDispatcherTests
             var data = receivedBytes.ToArray();
             Assert.Equal(0x02, data[0]); // receive-job command
             var queueName = Encoding.ASCII.GetString(data.Skip(1).TakeWhile(b => b != '\n').ToArray());
-            Assert.Equal("VIPP", queueName);
+            Assert.Equal("TEST_QUEUE", queueName);
         }
         finally
         {
