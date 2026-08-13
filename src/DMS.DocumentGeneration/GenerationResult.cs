@@ -7,4 +7,5 @@ public record GenerationResult
     public byte[]? OutputBytes { get; init; }
     public int RecordCount { get; init; }
     public decimal TotalAmount { get; init; }
+    public string? ErrorMessage { get; init; }
 }
