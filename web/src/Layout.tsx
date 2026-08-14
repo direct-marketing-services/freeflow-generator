@@ -6,7 +6,7 @@ export function Layout() {
 
   const navItems = [
     { path: '/', label: 'Generate' },
-    { path: '/print', label: 'Print' },
+    { path: '/reprint', label: 'Reprint' },
     { path: '/options', label: 'Options' },
   ];
 

@@ -2,7 +2,7 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Layout } from './Layout';
 import { GenerateInvoicePage } from './pages/GenerateInvoicePage';
-import { PrintPage } from './pages/PrintPage';
+import { RecordReprintPage } from './pages/RecordReprintPage';
 import { OptionsPage } from './pages/OptionsPage';
 
 const queryClient = new QueryClient();
@@ -16,7 +16,7 @@ function App() {
             <Route index element={<Navigate to="/generate/invoice" replace />} />
             <Route path="generate" element={<Navigate to="/generate/invoice" replace />} />
             <Route path="generate/invoice" element={<GenerateInvoicePage />} />
-            <Route path="print" element={<PrintPage />} />
+            <Route path="reprint" element={<RecordReprintPage />} />
             <Route path="options" element={<OptionsPage />} />
           </Route>
         </Routes>
