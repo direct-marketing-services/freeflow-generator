@@ -9,4 +9,11 @@ Document generation and printing service.
 
 ## Run locally
 
-_TODO: add setup and run instructions once projects are scaffolded._
+```bash
+dotnet run --project src/DMS.Api
+cd web && npm run dev
+```
+
+## Documentation
+
+See the [docs/](docs/) directory for additional documentation.

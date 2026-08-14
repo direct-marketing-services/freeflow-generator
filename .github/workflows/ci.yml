@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Restore
+        run: dotnet restore dms.sln
+
+      - name: Build
+        run: dotnet build dms.sln --configuration Release --no-restore
+
+      - name: Test
+        run: dotnet test dms.sln --configuration Release --no-build --collect:"XPlat Code Coverage"
+
+      - name: Upload coverage artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-results
+          path: TestResults/**/coverage.cobertura.xml
+
+      - name: Coverage summary
+        run: |
+          COVERAGE_FILE=$(find TestResults -name 'coverage.cobertura.xml' -type f | head -n 1)
+          if [ -n "$COVERAGE_FILE" ]; then
+            # Extract line coverage from Cobertura XML
+            LINE_RATE=$(grep -oP '(?<=line-rate=")[^"]+' "$COVERAGE_FILE" | head -1)
+            if [ -n "$LINE_RATE" ]; then
+              PERCENTAGE=$(echo "$LINE_RATE * 100" | bc | awk '{printf "%.2f", $0}')
+              echo "Line coverage: ${PERCENTAGE}%"
+            else
+              echo "Line coverage: unable to parse"
+            fi
+          else
+            echo "Coverage file not found"
+          fi
+
+  web-build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+          cache-dependency-path: web/package-lock.json
+
+      - name: Install
+        run: cd web && npm ci
+
+      - name: Lint
+        run: cd web && npm run lint
+
+      - name: Build
+        run: cd web && npm run build
