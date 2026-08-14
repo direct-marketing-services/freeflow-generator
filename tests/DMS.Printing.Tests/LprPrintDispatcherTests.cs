@@ -20,22 +20,21 @@ public class LprPrintDispatcherTests
         {
             using var client = await listener.AcceptSocketAsync();
             using var stream = new NetworkStream(client);
-            var buffer = new byte[4096];
 
-            // Read receive-job command
-            var read = await stream.ReadAsync(buffer);
-            receivedBytes.AddRange(buffer.Take(read));
-            stream.WriteByte(0); // ack
+            // Read receive-job command until newline
+            var line = await ReadLineAsync(stream);
+            receivedBytes.AddRange(line);
+            await stream.WriteAsync(new byte[] { 0 });
 
-            // Read control subfile
-            read = await stream.ReadAsync(buffer);
-            receivedBytes.AddRange(buffer.Take(read));
-            stream.WriteByte(0); // ack
+            // Read control subfile until terminating null byte
+            var control = await ReadUntilNullAsync(stream);
+            receivedBytes.AddRange(control);
+            await stream.WriteAsync(new byte[] { 0 });
 
-            // Read data subfile
-            read = await stream.ReadAsync(buffer);
-            receivedBytes.AddRange(buffer.Take(read));
-            stream.WriteByte(0); // ack
+            // Read data subfile until terminating null byte
+            var data = await ReadUntilNullAsync(stream);
+            receivedBytes.AddRange(data);
+            await stream.WriteAsync(new byte[] { 0 });
         });
 
         var tempDir = Path.GetTempPath();
@@ -166,5 +165,33 @@ public class LprPrintDispatcherTests
         var port = ((IPEndPoint)listener.LocalEndpoint).Port;
         listener.Stop();
         return port;
+    }
+
+    private static async Task<byte[]> ReadLineAsync(NetworkStream stream)
+    {
+        var bytes = new List<byte>();
+        var buffer = new byte[1];
+        while (true)
+        {
+            var read = await stream.ReadAsync(buffer);
+            if (read == 0) break;
+            bytes.Add(buffer[0]);
+            if (buffer[0] == (byte)'\n') break;
+        }
+        return bytes.ToArray();
+    }
+
+    private static async Task<byte[]> ReadUntilNullAsync(NetworkStream stream)
+    {
+        var bytes = new List<byte>();
+        var buffer = new byte[1];
+        while (true)
+        {
+            var read = await stream.ReadAsync(buffer);
+            if (read == 0) break;
+            if (buffer[0] == 0) break;
+            bytes.Add(buffer[0]);
+        }
+        return bytes.ToArray();
     }
 }
