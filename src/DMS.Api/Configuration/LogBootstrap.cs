@@ -8,6 +8,7 @@ public static class LogBootstrap
     {
         config.ReadFrom.Configuration(context.Configuration)
             .Enrich.FromLogContext()
+            .Destructure.With(new SensitiveDataDestructuringPolicy())
             .WriteTo.Console()
             .WriteTo.File("logs/dms-.log", rollingInterval: RollingInterval.Day);
     }

@@ -38,15 +38,17 @@ public class LprPrintDispatcherTests
             stream.WriteByte(0); // ack
         });
 
+        var tempDir = Path.GetTempPath();
+        var tempFile = Path.Combine(tempDir, $"dms-protocol-{Guid.NewGuid()}.txt");
+        await File.WriteAllTextAsync(tempFile, "test content");
+
         var dispatcher = new LprPrintDispatcher(new PrintingOptions
         {
             PrinterHost = "127.0.0.1",
             PrinterPort = port,
-            TimeoutMs = 5000
+            TimeoutMs = 5000,
+            OutputDirectory = tempDir
         });
-
-        var tempFile = Path.GetTempFileName();
-        await File.WriteAllTextAsync(tempFile, "test content");
 
         try
         {
@@ -79,23 +81,35 @@ public class LprPrintDispatcherTests
     [Fact]
     public async Task DispatchAsync_ConnectionFailure_ReturnsError()
     {
+        var tempDir = Path.GetTempPath();
+        var tempFile = Path.Combine(tempDir, $"dms-test-{Guid.NewGuid()}.txt");
+        await File.WriteAllTextAsync(tempFile, "test content");
+
         var dispatcher = new LprPrintDispatcher(new PrintingOptions
         {
             PrinterHost = "127.0.0.1",
             PrinterPort = 1, // nothing listening
-            TimeoutMs = 1000
+            TimeoutMs = 1000,
+            OutputDirectory = tempDir
         });
 
-        var result = await dispatcher.DispatchAsync(new PrintJob
+        try
         {
-            FilePath = "/tmp/test.txt",
-            PrinterHost = "127.0.0.1",
-            PrinterPort = 1
-        });
+            var result = await dispatcher.DispatchAsync(new PrintJob
+            {
+                FilePath = tempFile,
+                PrinterHost = "127.0.0.1",
+                PrinterPort = 1
+            });
 
-        Assert.False(result.Success);
-        Assert.NotNull(result.ErrorMessage);
-        Assert.Contains("failed", result.ErrorMessage, StringComparison.OrdinalIgnoreCase);
+            Assert.False(result.Success);
+            Assert.NotNull(result.ErrorMessage);
+            Assert.Contains("failed", result.ErrorMessage, StringComparison.OrdinalIgnoreCase);
+        }
+        finally
+        {
+            File.Delete(tempFile);
+        }
     }
 
     [Fact]
@@ -113,15 +127,17 @@ public class LprPrintDispatcherTests
             await Task.Delay(30000);
         });
 
+        var tempDir = Path.GetTempPath();
+        var tempFile = Path.Combine(tempDir, $"dms-timeout-{Guid.NewGuid()}.txt");
+        await File.WriteAllTextAsync(tempFile, "test");
+
         var dispatcher = new LprPrintDispatcher(new PrintingOptions
         {
             PrinterHost = "127.0.0.1",
             PrinterPort = port,
-            TimeoutMs = 500
+            TimeoutMs = 500,
+            OutputDirectory = tempDir
         });
-
-        var tempFile = Path.GetTempFileName();
-        await File.WriteAllTextAsync(tempFile, "test");
 
         try
         {

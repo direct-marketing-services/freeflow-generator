@@ -34,9 +34,3 @@ public class PrintController : ControllerBase
         return result.Success ? Ok(result) : BadRequest(result);
     }
 }
-
-public record PrintRequest
-{
-    public string FilePath { get; init; } = string.Empty;
-    public string QueueKey { get; init; } = string.Empty;
-}

@@ -14,6 +14,11 @@ public sealed class LprPrintDispatcher : IPrintDispatcher
 
     public async Task<PrintResult> DispatchAsync(PrintJob job, CancellationToken ct = default)
     {
+        if (!PrintPathValidator.IsValid(job.FilePath, _options.OutputDirectory, out var validationError))
+        {
+            return PrintResult.Failed(validationError!);
+        }
+
         try
         {
             var host = !string.IsNullOrEmpty(job.PrinterHost) ? job.PrinterHost : _options.PrinterHost;
