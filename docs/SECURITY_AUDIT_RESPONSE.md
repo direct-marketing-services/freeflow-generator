@@ -11,43 +11,43 @@ This document records the response to the security audit provided at `https://dm
 ## Part 1 — Remediated in this repo
 
 ### #1 Critical — Hardcoded SQL `sa` password
-- **Issue**: [#10](https://github.com/adamczykjac/freeflow-generator/issues/10)
+- **Issue**: [#10](https://github.com/direct-marketing-services/freeflow-generator/issues/10)
 - **Finding**: Password for the SQL `sa` account was stored in plain text in `FreeFlowGeneratorSE/FreeFlowGeneratorSK/App.config` and `Settings.settings`.
 - **Resolution**: Legacy configuration files are not copied into this repo. `ConnectionStrings:DmsDb` is stored in ASP.NET Core user-secrets. `docs/SECRETS.md` documents the required key. No `Password=` strings exist in committed source.
 - **Verification**: `grep -rEn 'Password=' src/ tests/ appsettings.json` returns zero matches.
 
 ### #5 High — Command injection through `lpr.exe`
-- **Issue**: [#11](https://github.com/adamczykjac/freeflow-generator/issues/11)
+- **Issue**: [#11](https://github.com/direct-marketing-services/freeflow-generator/issues/11)
 - **Finding**: `XeroxPrinter.cs` / `XeroxPrinter2.cs` interpolated file paths into `lpr.exe` arguments without quoting.
 - **Resolution**: The shell-out is eliminated entirely. `DMS.Printing` implements a native C# LPR client over TCP (RFC 1179). `PrintRequestValidator` rejects file paths outside the configured `Printing:OutputDirectory`.
 - **Verification**: `grep -rEni 'Process\.Start|lpr\.exe|ProcessStartInfo|System\.Diagnostics\.Process' src/DMS.Printing/` returns zero matches.
 
 ### #7 Medium — Verbose logging disclosing exception internals
-- **Issue**: [#12](https://github.com/adamczykjac/freeflow-generator/issues/12)
+- **Issue**: [#12](https://github.com/direct-marketing-services/freeflow-generator/issues/12)
 - **Finding**: Logs and message boxes contained full exception details (`ex.ToString()`, `exception.Demystify()`).
 - **Resolution**: Serilog is configured with default level `Information` and `Microsoft.AspNetCore` override `Warning`. A `SensitiveDataDestructuringPolicy` redacts `Password`, `SenderEmailPassword`, and `ConnectionString` properties from any logged object.
 - **Verification**: Unit tests assert that logged objects containing these properties render `[REDACTED]`.
 
 ### #11 Medium — TLS certificate validation disabled
-- **Issue**: [#13](https://github.com/adamczykjac/freeflow-generator/issues/13)
+- **Issue**: [#13](https://github.com/direct-marketing-services/freeflow-generator/issues/13)
 - **Finding**: SQL connection strings used `TrustServerCertificate=True`.
 - **Resolution**: `ConnectionStringSecurityValidator` parses every connection string at startup and throws `InvalidOperationException` if `TrustServerCertificate=True` is present in `ConnectionStrings:DmsDb`. It also rejects inline `Password=` / `Pwd=` values.
 - **Verification**: Unit tests cover allowed, rejected, and TrustServerCertificate cases.
 
 ### #12 Medium — .NET Framework 4.5 end-of-life
-- **Issue**: [#14](https://github.com/adamczykjac/freeflow-generator/issues/14)
+- **Issue**: [#14](https://github.com/direct-marketing-services/freeflow-generator/issues/14)
 - **Finding**: Legacy `FreeFlowGeneratorSE.csproj` targeted .NET Framework 4.5, which is no longer supported.
 - **Resolution**: All projects in `freeflow-generator` target `net8.0` via `Directory.Build.props` or explicit project settings.
 - **Verification**: `find . -name "*.csproj" -exec grep -l 'v4.5' {} \;` returns zero matches.
 
 ### #14 Low — Network paths and internal IPs in configuration
-- **Issue**: [#15](https://github.com/adamczykjac/freeflow-generator/issues/15)
+- **Issue**: [#15](https://github.com/direct-marketing-services/freeflow-generator/issues/15)
 - **Finding**: `App.config` / `Settings.settings` contained internal IPs and UNC paths.
 - **Resolution**: All host/path values are externalized to `appsettings.json` placeholders, `appsettings.Development.json` (gitignored), or user-secrets.
 - **Verification**: `grep -rEn '192\.168\.[0-9]+\.[0-9]+|\\\\[A-Za-z0-9]' src/ tests/` returns zero matches.
 
 ### #13 Low — SMTP password default in `EmailParams.cs`
-- **Issue**: [#16](https://github.com/adamczykjac/freeflow-generator/issues/16)
+- **Issue**: [#16](https://github.com/direct-marketing-services/freeflow-generator/issues/16)
 - **Finding**: `EmailParams.cs` in `SkarbnicaNarodowa/DMS.Utilities` had a default value for `SenderEmailPassword`.
 - **Resolution in this repo**: The new API does not include email in MVP. A forward-looking rule is documented: any future email module must use `IOptions<EmailOptions>` with user-secrets and must NOT have a default value for `SenderEmailPassword`. The source-audit test fails the build if any non-test source file contains `Password = "..."` or `SenderEmailPassword = "..."`.
 - **Verification**: `grep -rEn 'SenderEmailPassword\s*=\s""[^""]+""' src/` returns zero matches.
@@ -56,7 +56,7 @@ This document records the response to the security audit provided at `https://dm
 
 ## Part 2 — Tracked for separate SkarbnicaNarodowa modernization (out of scope for this repo)
 
-Tracked in [#17](https://github.com/adamczykjac/freeflow-generator/issues/17).
+Tracked in [#17](https://github.com/direct-marketing-services/freeflow-generator/issues/17).
 
 | ID | Severity | Title | Affected file in SkarbnicaNarodowa |
 |---|---|---|---|
