@@ -30,11 +30,11 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: coverage-results
-          path: TestResults/**/coverage.cobertura.xml
+          path: tests/**/coverage.cobertura.xml
 
       - name: Coverage summary
         run: |
-          COVERAGE_FILE=$(find TestResults -name 'coverage.cobertura.xml' -type f | head -n 1)
+          COVERAGE_FILE=$(find tests -name 'coverage.cobertura.xml' -type f | head -n 1)
           if [ -n "$COVERAGE_FILE" ]; then
             # Extract line coverage from Cobertura XML
             LINE_RATE=$(grep -oP '(?<=line-rate=")[^"]+' "$COVERAGE_FILE" | head -1)
